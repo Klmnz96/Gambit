@@ -209,16 +209,19 @@ const castlingSides = [
   { rookColumn: 0, kingTo: 2, emptyColumns: [1, 2, 3], kingPath: [3, 2] },
 ];
 
+// Startspalte der beiden Könige (e)
+const kingColumn = 4;
+
 // Turm noch nie gezogen, Weg frei, und der König läuft über kein angegriffenes Feld
+// (der König wird dafür auf jedes Feld probeweise gestellt: so zählen auch Bauern, die schräg angreifen)
 function canCastle(board, row, side, color) {
   const rook = board[row][side.rookColumn];
   if (!isOwnPiece(rook, color) || rook.type !== "rook" || rook.hasMoved) {
     return false;
   }
-  const enemyColor = getOpponentColor(color);
   const isPathEmpty = side.emptyColumns.every((column) => !board[row][column]);
   const isPathSafe = side.kingPath.every(
-    (column) => !isSquareAttacked(board, row, column, enemyColor),
+    (column) => keepsKingSafe(board, row, kingColumn, { row, column }),
   );
   return isPathEmpty && isPathSafe;
 }

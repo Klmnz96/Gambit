@@ -69,13 +69,28 @@
 
         <!--Zugprotokoll: ein Papierstreifen, pro Eintrag ein Zugpaar Weiß/Schwarz, nichts wird gelöscht.
             role="list": Safari vergisst sonst bei list-style: none, dass es eine Liste ist-->
-        <ol
-          class="move-list"
-          id="move-list"
-          role="list"
-          aria-label="Zugprotokoll"
-          tabindex="0"
-        ></ol>
+        <div class="board-foot">
+          <ol
+            class="move-list"
+            id="move-list"
+            role="list"
+            aria-label="Zugprotokoll"
+            tabindex="0"
+          ></ol>
+          <button
+            class="sound-toggle"
+            id="sound-toggle"
+            type="button"
+            aria-label="Ton"
+            aria-pressed="true"
+          >
+            <svg class="sound-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z" />
+              <path class="sound-icon-on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" />
+              <path class="sound-icon-off" d="M16 9.5l5 5M21 9.5l-5 5" />
+            </svg>
+          </button>
+        </div>
       </div>
 
       <!--Uhrgehäuse Schwarz-->
@@ -181,6 +196,7 @@
     <script src="./script/ai.js"></script>
     <script src="./script/trainer.js"></script>
     <script src="./script/storage.js"></script>
+    <script src="./script/sound.js"></script>
     <script src="./script/script.js"></script>
 
     <!--3D-Ansicht: Three.js als ES-Modul. Die Import-Map sagt dem Browser, wo "three" liegt-->

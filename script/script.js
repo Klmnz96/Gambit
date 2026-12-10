@@ -116,19 +116,33 @@ function getSquareStateText(row, column) {
   return stateText;
 }
 
+/**
+ * HTML für ein Feld mit seinem aktuellen Zustand.
+ * @param {number} row - Reihe
+ * @param {number} column - Spalte
+ * @param {object|null} piece - Figur auf dem Feld
+ * @returns {string} HTML
+ */
+function renderSquare(row, column, piece) {
+  const stateClasses = getSquareStateClasses(row, column, piece);
+  const label = `${getSquareLabel(row, column, piece)}${getSquareStateText(row, column)}`;
+  const tabIndex = getTabIndex(row, column);
+  return buildSquare(row, column, piece, stateClasses, label, tabIndex);
+}
+
 function renderBoard() {
   const boardElement = document.querySelector("#board");
+  const hadFocus = boardElement.contains(document.activeElement);
   let squaresHtml = "";
 
   board.forEach((boardRow, row) => {
     boardRow.forEach((piece, column) => {
-      const stateClasses = getSquareStateClasses(row, column, piece);
-      const label = `${getSquareLabel(row, column, piece)}${getSquareStateText(row, column)}`;
-      squaresHtml += buildSquare(row, column, piece, stateClasses, label);
+      squaresHtml += renderSquare(row, column, piece);
     });
   });
 
   boardElement.innerHTML = squaresHtml;
+  if (hadFocus) focusSquare(focusedSquare.row, focusedSquare.column);
 }
 
 // ["e4", "e5", "Sf3"] -> [["e4", "e5"], ["Sf3"]]: je ein Zug von Weiß und Schwarz
@@ -151,6 +165,21 @@ function renderMoveList() {
   moveListElement.scrollLeft = moveListElement.scrollWidth;
 }
 
+/**
+ * Darf die gewählte Figur gerade einen Sonderzug machen? Dann die Regel dazu.
+ * @param {object} piece - gewählte Figur
+ * @returns {string} Regel mit Leerzeichen davor oder leerer Text
+ */
+function getSpecialRule(piece) {
+  const flags = legalSquares.map((target) =>
+    getSpecialMoveFlags(piece, selectedSquare.column, target.row, target.column),
+  );
+  if (flags.some((flag) => flag.isCastling)) return ` ${specialRules.castling}`;
+  if (flags.some((flag) => flag.isEnPassant)) return ` ${specialRules.enPassant}`;
+  if (flags.some((flag) => flag.isPromotion)) return ` ${specialRules.promotion}`;
+  return "";
+}
+
 // Was ist gewählt, und wohin darf die Figur?
 function getSelectionText() {
   const piece = board[selectedSquare.row][selectedSquare.column];
@@ -158,9 +187,9 @@ function getSelectionText() {
   const selectionText = `Gewählt: ${getColoredPieceName(piece)} auf ${squareName}.`;
 
   if (legalSquares.length === 0) {
-    return `${selectionText} Gerade ist kein Zug möglich: Der Weg ist versperrt, oder der Zug würde deinen eigenen König ins Schach stellen. ${pieceRules[piece.type]}`;
+    return `${selectionText} Gerade ist kein Zug möglich: Der Weg ist versperrt, oder der Zug würde deinen eigenen König ins Schach stellen.`;
   }
-  return `${selectionText} ${pieceRules[piece.type]} Die Messingpunkte zeigen die erlaubten Felder.`;
+  return `${selectionText} ${pieceRules[piece.type]}${getSpecialRule(piece)}`;
 }
 
 // Ende der Partie: bei Schachmatt gewinnt der Spieler, der nicht am Zug ist
@@ -237,7 +266,8 @@ function focusSquare(row, column) {
   const squareElement = document.querySelector(
     `.square[data-row="${row}"][data-column="${column}"]`,
   );
-  squareElement.focus();
+  // preventScroll: die Seite soll nicht springen, wenn nach einem Zug neu gezeichnet wird
+  squareElement.focus({ preventScroll: true });
 }
 
 function isView3dActive() {
@@ -632,6 +662,7 @@ function init() {
   initModeDialog();
   initPromotionDialog();
   initSoundToggle();
+  initKeyboard();
   initHintButtons();
   startOrResumeGame();
 }

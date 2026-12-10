@@ -45,8 +45,31 @@ function getPieceKey(piece) {
   return `${piece.color[0]}${piece.type}${canStillCastle ? "*" : ""}`;
 }
 
-// Die Stellung als Text: alle 64 Felder und wer am Zug ist.
-// Gleiche Stellung = gleicher Text (en passant wird vereinfacht nicht mitgezählt)
-function getPositionKey(board, color) {
-  return `${color}:${board.flat().map(getPieceKey).join(",")}`;
+/**
+ * Darf diese Farbe gerade en passant schlagen? Dann zählt die Stellung als eine andere.
+ * @param {Array} board - Brett
+ * @param {string} color - Farbe am Zug
+ * @param {object|null} previousMove - letzter Zug
+ * @returns {string} "ep" oder leerer Text
+ */
+function getEnPassantKey(board, color, previousMove) {
+  const canCapture = getSquaresOfColor(board, color).some(({ row, column }) =>
+    getEnPassantMoves(board, row, column, previousMove).some((target) =>
+      keepsKingSafe(board, row, column, target),
+    ),
+  );
+  return canCapture ? "ep" : "";
+}
+
+/**
+ * Die Stellung als Text: alle 64 Felder, wer am Zug ist und ob en passant möglich ist.
+ * Gleiche Stellung = gleicher Text.
+ * @param {Array} board - Brett
+ * @param {string} color - Farbe am Zug
+ * @param {object|null} previousMove - letzter Zug
+ * @returns {string} Schlüssel der Stellung
+ */
+function getPositionKey(board, color, previousMove) {
+  const enPassantKey = getEnPassantKey(board, color, previousMove);
+  return `${color}${enPassantKey}:${board.flat().map(getPieceKey).join(",")}`;
 }

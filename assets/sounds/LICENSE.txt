@@ -1,0 +1,12 @@
+Alle Sounds: Creative Commons Zero (CC0), frei nutzbar ohne Namensnennung
+https://creativecommons.org/publicdomain/zero/1.0/
+
+move.mp3, capture.mp3
+  aus "100 CC0 metal and wood SFX" (wood_hit_07, wood_hammer_01)
+  https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+
+check.mp3, game-over.mp3
+  aus "Interface Sounds" von Kenney (glass_001, confirmation_001)
+  https://opengameart.org/content/interface-sounds
+
+Zugeschnitten, in der Lautstärke angepasst und als MP3 gespeichert.

@@ -284,6 +284,16 @@ export function updateMarkers(selected, legalTargets, boardState, checkedKing) {
   if (selected) markersGroup.add(createMarker(ringGeometry, selected));
 }
 
+/**
+ * Zugvorschlag: Messingring um Start- und Zielfeld. Nach updateMarkers aufrufen.
+ * @param {Array} squares - Felder [{ row, column }], leer ohne Vorschlag
+ */
+export function addHintMarkers(squares) {
+  squares.forEach((square) => {
+    markersGroup.add(createMarker(ringGeometry, square));
+  });
+}
+
 // Start- und Zielfeld des letzten Zugs messingfarben tönen (isLastMoveSquare aus script.js)
 export function updateLastMove() {
   squareMeshes.forEach((rowMeshes, row) => {

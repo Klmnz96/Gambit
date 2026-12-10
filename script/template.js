@@ -1,11 +1,12 @@
 // Template-Funktionen: geben nur HTML zurück, ohne eigene Logik
 // (z. B. ein Feld des Bretts, eine Zeile der Zugliste)
 
-function buildSquare(row, column, piece, stateClasses, label) {
+function buildSquare(row, column, piece, stateClasses, label, tabIndex) {
   return `
     <button 
     class="square ${getSquareColorClass(row, column)} ${stateClasses}"
     type="button"
+    tabindex="${tabIndex}"
     data-row="${row}"
     data-column="${column}"
     aria-label="${label}"

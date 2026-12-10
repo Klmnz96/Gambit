@@ -154,11 +154,17 @@
           <span class="mode-option-name">Zu zweit</span>
           <span class="mode-option-text">Ihr spielt abwechselnd an einem Gerät.</span>
         </button>
-        <button class="mode-option" type="button" data-mode="computer">
-          <span class="mode-option-name">Gegen den Computer</span>
-          <span class="mode-option-text">
-            Du spielst Weiß. Stufe Anfänger: Der Computer zieht zufällig.
-          </span>
+        <button class="mode-option" type="button" data-mode="computer" data-level="beginner">
+          <span class="mode-option-name">Computer: Anfänger</span>
+          <span class="mode-option-text">Du spielst Weiß. Er zieht zufällig, ideal zum Lernen.</span>
+        </button>
+        <button class="mode-option" type="button" data-mode="computer" data-level="advanced">
+          <span class="mode-option-name">Computer: Fortgeschritten</span>
+          <span class="mode-option-text">Du spielst Weiß. Er schlägt, was du ungeschützt lässt.</span>
+        </button>
+        <button class="mode-option" type="button" data-mode="computer" data-level="expert">
+          <span class="mode-option-name">Computer: Könner</span>
+          <span class="mode-option-text">Du spielst Weiß. Er denkt mehrere Züge voraus.</span>
         </button>
       </div>
       <button class="mode-cancel" type="button">Abbrechen</button>
@@ -171,7 +177,9 @@
     <script src="./script/moves.js"></script>
     <script src="./script/notation.js"></script>
     <script src="./script/draw.js"></script>
+    <script src="./script/evaluation.js"></script>
     <script src="./script/ai.js"></script>
+    <script src="./script/trainer.js"></script>
     <script src="./script/script.js"></script>
 
     <!--3D-Ansicht: Three.js als ES-Modul. Die Import-Map sagt dem Browser, wo "three" liegt-->

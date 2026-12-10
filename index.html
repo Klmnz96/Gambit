@@ -19,16 +19,29 @@
           <p class="dial-state">am Zug</p>
         </div>
         <p class="trainer-line">Weiß beginnt. Klicke eine deiner Figuren an.</p>
-        <button
-          class="trainer-toggle"
-          type="button"
-          data-color="white"
-          aria-label="Tipps für Weiß"
-          aria-pressed="true"
-        >
-          <span class="trainer-toggle-on" aria-hidden="true">Tipps an</span>
-          <span class="trainer-toggle-off" aria-hidden="true">Tipps aus</span>
-        </button>
+        <div class="clock-actions">
+          <button
+            class="trainer-toggle"
+            type="button"
+            data-color="white"
+            aria-label="Tipps für Weiß"
+            aria-pressed="true"
+          >
+            <span class="trainer-toggle-on" aria-hidden="true">Tipps an</span>
+            <span class="trainer-toggle-off" aria-hidden="true">Tipps aus</span>
+          </button>
+          <button
+            class="hint-button"
+            type="button"
+            data-color="white"
+            aria-label="Zugvorschlag für Weiß"
+          >
+            <svg class="hint-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 18h6M10 21h4M8.5 14.5a6 6 0 1 1 7 0c-.6.5-1 1-1 1.5h-5c0-.5-.4-1-1-1.5z" />
+            </svg>
+            <span class="hint-text" aria-hidden="true">Vorschlag</span>
+          </button>
+        </div>
       </section>
 
       <!--Mitte: Name und Brett-->
@@ -100,16 +113,29 @@
           <p class="dial-state">wartet</p>
         </div>
         <p class="trainer-line">Schwarz ist nach Weiß dran.</p>
-        <button
-          class="trainer-toggle"
-          type="button"
-          data-color="black"
-          aria-label="Tipps für Schwarz"
-          aria-pressed="true"
-        >
-          <span class="trainer-toggle-on" aria-hidden="true">Tipps an</span>
-          <span class="trainer-toggle-off" aria-hidden="true">Tipps aus</span>
-        </button>
+        <div class="clock-actions">
+          <button
+            class="trainer-toggle"
+            type="button"
+            data-color="black"
+            aria-label="Tipps für Schwarz"
+            aria-pressed="true"
+          >
+            <span class="trainer-toggle-on" aria-hidden="true">Tipps an</span>
+            <span class="trainer-toggle-off" aria-hidden="true">Tipps aus</span>
+          </button>
+          <button
+            class="hint-button"
+            type="button"
+            data-color="black"
+            aria-label="Zugvorschlag für Schwarz"
+          >
+            <svg class="hint-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 18h6M10 21h4M8.5 14.5a6 6 0 1 1 7 0c-.6.5-1 1-1 1.5h-5c0-.5-.4-1-1-1.5z" />
+            </svg>
+            <span class="hint-text" aria-hidden="true">Vorschlag</span>
+          </button>
+        </div>
       </section>
     </main>
 
@@ -181,6 +207,10 @@
           <span class="mode-option-name">Computer: Könner</span>
           <span class="mode-option-text">Du spielst Weiß. Er denkt mehrere Züge voraus.</span>
         </button>
+        <button class="mode-option" type="button" data-mode="computer" data-level="grandmaster">
+          <span class="mode-option-name">Computer: Großmeister</span>
+          <span class="mode-option-text">Du spielst Weiß. Hier spielt Stockfish, kaum zu schlagen.</span>
+        </button>
       </div>
       <button class="mode-cancel" type="button">Abbrechen</button>
     </dialog>
@@ -195,6 +225,9 @@
     <script src="./script/evaluation.js"></script>
     <script src="./script/ai.js"></script>
     <script src="./script/trainer.js"></script>
+    <script src="./script/fen.js"></script>
+    <script src="./script/engine.js"></script>
+    <script src="./script/hint.js"></script>
     <script src="./script/storage.js"></script>
     <script src="./script/sound.js"></script>
     <script src="./script/script.js"></script>

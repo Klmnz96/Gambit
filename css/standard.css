@@ -4,6 +4,7 @@
 :root {
   /* Dunkle Seite: Scrollbalken und Browser-Elemente passen sich an */
   color-scheme: dark;
+  scrollbar-color: var(--graphite) var(--bg);
 
   /* ---- Farben: "Die Schachuhr" – schwarzes Bakelit, Zifferblatt, Messing, rotes Fallblättchen ---- */
   --bg: #141312; /* Bakelit: Seitenhintergrund */
@@ -21,6 +22,7 @@
   --square-light: #ece6d6; /* helle Felder: Zifferblatt-Elfenbein */
   --square-dark: #7a766c; /* dunkle Felder: helles Graphit, damit schwarze Figuren sich abheben */
   --graphite: #3b3a36; /* ausgeschaltetes Zifferblatt, Koordinaten auf hellen Feldern */
+  --piece-light: #fbf8f1; /* weiße Figuren */
   --chalk: #ffffff; /* Koordinaten auf dunklen Feldern (einziges Weiß mit genug Kontrast) */
 
   /* ---- Schrift: Archivo (eine Familie; der Name "Gambit" in 900) ---- */
@@ -68,7 +70,7 @@
   --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1); /* Wischer, Shutter */
   --ease-soft: cubic-bezier(0.33, 1, 0.68, 1); /* langsames Skalieren von Fotos */
   --t-press: 140ms;
-  --t-hover: 180ms;
+  --t-hover: 120ms;
   --t-ui: 300ms;
   --t-reveal: 800ms;
   --t-open: 1200ms;

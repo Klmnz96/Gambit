@@ -49,6 +49,15 @@ const attackerNames = {
   pawn: "vom Bauern",
 };
 
+// Für den Zugvorschlag "Damit schlägst du den Turm"
+const capturedNames = {
+  queen: "die Dame",
+  rook: "den Turm",
+  bishop: "den Läufer",
+  knight: "den Springer",
+  pawn: "den Bauern",
+};
+
 // Buchstaben fürs Zugprotokoll (deutsche Notation). Der Bauer hat keinen
 const pieceLetters = {
   king: "K",
@@ -176,12 +185,12 @@ const computerLevelKey = "gambit-level";
 
 /**
  * Gespeicherte Stufe des Computers laden.
- * @returns {string} "beginner", "advanced" oder "expert"
+ * @returns {string} "beginner", "advanced", "expert" oder "grandmaster"
  */
 function loadComputerLevel() {
   try {
     const saved = localStorage.getItem(computerLevelKey);
-    return ["advanced", "expert"].includes(saved) ? saved : "beginner";
+    return ["advanced", "expert", "grandmaster"].includes(saved) ? saved : "beginner";
   } catch {
     return "beginner";
   }
@@ -189,7 +198,7 @@ function loadComputerLevel() {
 
 /**
  * Stufe des Computers speichern.
- * @param {string} level - "beginner", "advanced" oder "expert"
+ * @param {string} level - "beginner", "advanced", "expert" oder "grandmaster"
  */
 function saveComputerLevel(level) {
   try {

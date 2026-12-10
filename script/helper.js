@@ -96,8 +96,18 @@ const pieceRules = {
     "Die Dame ist die stärkste Figur: Sie zieht wie Turm und Läufer zusammen.",
   knight:
     "Der Springer zieht in L-Form: zwei Felder gerade und eins zur Seite. Als einzige Figur darf er über andere springen.",
-  king: "Der König zieht genau ein Feld in jede Richtung. Er ist die wichtigste Figur: Wird er schachmatt gesetzt, ist das Spiel verloren. Einmal pro Partie darf er rochieren: zwei Felder Richtung Turm, und der Turm springt auf die andere Seite neben ihn.",
-  pawn: "Der Bauer zieht ein Feld geradeaus, von seiner Startreihe aus auch zwei. Schlagen darf er nur schräg nach vorn. Zurück zieht er nie. Erreicht er die letzte Reihe, darfst du ihn umwandeln: in Dame, Turm, Läufer oder Springer. Sonderregel en passant: Zieht ein gegnerischer Bauer zwei Felder vor und landet direkt neben ihm, darf er ihn im nächsten Zug schräg dahinter schlagen.",
+  king: "Der König zieht ein Feld weit in jede Richtung. Er ist die wichtigste Figur.",
+  pawn: "Der Bauer zieht ein Feld vor, vom Start aus auch zwei. Er schlägt nur schräg nach vorn.",
+};
+
+// Sonderregeln: Der Trainer erklärt sie erst, wenn der Zug gerade möglich ist
+const specialRules = {
+  castling:
+    "Du darfst rochieren: Der König zieht zwei Felder Richtung Turm, und der Turm springt neben ihn.",
+  enPassant:
+    "Du darfst en passant schlagen: schräg hinter den Bauern, der gerade zwei Felder vorgezogen ist.",
+  promotion:
+    "Auf der letzten Reihe darfst du ihn in Dame, Turm, Läufer oder Springer umwandeln.",
 };
 
 // Texte zum Spielstand für die Trainer-Zeile

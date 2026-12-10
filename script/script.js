@@ -309,21 +309,72 @@ function initTrainerToggles() {
   });
 }
 
-// Alles auf Anfang: neues Brett, Weiß beginnt, nichts gewählt
-function resetGame() {
+/**
+ * Spielstand für eine neue Partie: Startaufstellung, Weiß beginnt.
+ * @returns {object} Spielstand
+ */
+function createStartState() {
+  return {
+    board: createStartBoard(),
+    currentColor: "white",
+    lastMove: null,
+    gameStatus: "playing",
+    moveList: [],
+    moveTips: { white: "", black: "" },
+    halfMoveClock: 0,
+    positionCounts: {},
+    gameMode: gameMode,
+    computerLevel: computerLevel,
+  };
+}
+
+/**
+ * Aktueller Spielstand zum Speichern.
+ * @returns {object} Spielstand
+ */
+function getGameState() {
+  return {
+    board,
+    currentColor,
+    lastMove,
+    gameStatus,
+    moveList,
+    moveTips,
+    halfMoveClock,
+    positionCounts,
+    gameMode,
+    computerLevel,
+  };
+}
+
+/**
+ * Spielstand übernehmen. Eine gewählte Figur und ein wartender Computerzug verfallen.
+ * @param {object} state - Spielstand
+ */
+function applyGameState(state) {
   clearTimeout(computerTimer);
-  moveList = [];
-  halfMoveClock = 0;
-  positionCounts = {};
-  moveTips = { white: "", black: "" };
-  board = createStartBoard();
-  currentColor = "white";
+  ({ board, currentColor, lastMove, gameStatus } = state);
+  ({ moveList, moveTips, halfMoveClock, positionCounts } = state);
+  ({ gameMode, computerLevel } = state);
   selectedSquare = null;
-  lastMove = null;
   legalSquares = [];
-  gameStatus = "playing";
+}
+
+// Alles auf Anfang: neue Partie, sofort gespeichert
+function resetGame() {
+  applyGameState(createStartState());
   countPosition();
+  saveGame(getGameState());
   render();
+}
+
+// Beim Öffnen der Seite: gespeicherte Partie fortsetzen, sonst eine neue beginnen
+function startOrResumeGame() {
+  const savedGame = loadGame();
+  if (!savedGame) return resetGame();
+  applyGameState(savedGame);
+  render();
+  scheduleComputerMove();
 }
 
 // Fenster "Neue Partie": Hinweis nur, wenn gerade eine Partie läuft
@@ -409,7 +460,7 @@ function updateHalfMoveClock(move) {
 
 // Aktuelle Stellung mitzählen und zurückgeben, wie oft sie jetzt schon da war
 function countPosition() {
-  const positionKey = getPositionKey(board, currentColor);
+  const positionKey = getPositionKey(board, currentColor, lastMove);
   positionCounts[positionKey] = (positionCounts[positionKey] ?? 0) + 1;
   return positionCounts[positionKey];
 }
@@ -446,7 +497,7 @@ function executeMove(move) {
 }
 
 /**
- * Nach dem Zug: Spieler wechseln, Spielstand prüfen und den Zug ins Protokoll schreiben.
+ * Nach dem Zug: Spieler wechseln, Spielstand prüfen, Zug ins Protokoll schreiben, speichern.
  * @param {string} notation - Zug in Schachnotation, noch ohne + oder #
  */
 function finishTurn(notation) {
@@ -454,6 +505,7 @@ function finishTurn(notation) {
   gameStatus = getGameStatus(board, currentColor, lastMove);
   moveList.push(`${notation}${checkSigns[gameStatus]}`);
   applyDrawRules(countPosition());
+  saveGame(getGameState());
 }
 
 /**
@@ -561,7 +613,7 @@ function init() {
   initNewGameButton();
   initModeDialog();
   initPromotionDialog();
-  resetGame();
+  startOrResumeGame();
 }
 
 init();

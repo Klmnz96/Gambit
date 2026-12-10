@@ -154,9 +154,16 @@
    ============================================ */
 /* So breit wie das Brett, läuft nach rechts weiter (script.js scrollt zum neuesten Zug).
    Abstand oben: Die 3D-Szene ragt eine halbe Feldbreite unter das Brett */
-.move-list {
+.board-foot {
   width: calc(var(--square) * 8);
   margin-top: calc(var(--square) * 0.25);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+.move-list {
   display: flex;
   gap: var(--space-sm);
   overflow-x: auto;
@@ -194,6 +201,45 @@
 
 .move {
   font-weight: 700;
+}
+
+/* ============================================
+   Ton-Schalter neben dem Zugprotokoll
+   ============================================ */
+.sound-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--muted);
+  transition: color var(--t-hover) var(--ease-out);
+}
+
+.sound-toggle:hover {
+  color: var(--ink);
+}
+
+/* An = Messing wie die anderen Schalter, dazu wechselt das Symbol */
+.sound-toggle[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--inverse);
+}
+
+.sound-icon {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sound-toggle[aria-pressed="true"] .sound-icon-off,
+.sound-toggle[aria-pressed="false"] .sound-icon-on {
+  display: none;
 }
 
 /* In 3D bleibt das 2D-Brett unsichtbar da: Tastatur und Screenreader nutzen es weiter */

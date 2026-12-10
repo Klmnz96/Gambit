@@ -429,10 +429,12 @@ function toggleSelection(row, column) {
 
 // Welche Sonderzüge stecken in diesem Zug? (vor dem Ziehen prüfen)
 function getSpecialMoveFlags(piece, fromColumn, row, column) {
+  const isEnPassant = isEnPassantCapture(board, piece, fromColumn, row, column);
   return {
     isPromotion: isPromotionSquare(piece, row),
     isCastling: isCastlingMove(piece, fromColumn, column),
-    isEnPassant: isEnPassantCapture(board, piece, fromColumn, row, column),
+    isEnPassant: isEnPassant,
+    isCapture: isEnPassant || board[row][column] !== null,
   };
 }
 
@@ -497,7 +499,7 @@ function executeMove(move) {
 }
 
 /**
- * Nach dem Zug: Spieler wechseln, Spielstand prüfen, Zug ins Protokoll schreiben, speichern.
+ * Nach dem Zug: Spieler wechseln, Spielstand prüfen, Zug ins Protokoll schreiben, speichern, Sound.
  * @param {string} notation - Zug in Schachnotation, noch ohne + oder #
  */
 function finishTurn(notation) {
@@ -506,6 +508,7 @@ function finishTurn(notation) {
   moveList.push(`${notation}${checkSigns[gameStatus]}`);
   applyDrawRules(countPosition());
   saveGame(getGameState());
+  playSound(getTurnSound(gameStatus, lastMove.isCapture));
 }
 
 /**
@@ -613,6 +616,7 @@ function init() {
   initNewGameButton();
   initModeDialog();
   initPromotionDialog();
+  initSoundToggle();
   startOrResumeGame();
 }
 

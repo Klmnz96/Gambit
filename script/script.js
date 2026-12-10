@@ -14,7 +14,7 @@ let moveList = []; // alle Züge der Partie in Notation: ["e4", "e5", "Sf3", ...
 let halfMoveClock = 0; // Halbzüge seit dem letzten Bauernzug oder Schlagen (50-Züge-Regel)
 let positionCounts = {}; // wie oft jede Stellung schon auf dem Brett stand (Wiederholung)
 let gameMode = loadGameMode(); // "twoPlayers" oder "computer"
-let computerLevel = loadComputerLevel(); // "beginner", "advanced" oder "expert"
+let computerLevel = loadComputerLevel(); // "beginner", "advanced", "expert" oder "grandmaster"
 let moveTips = { white: "", black: "" }; // Tipp des Trainers zum jeweils letzten eigenen Zug
 let computerTimer = null; // läuft, während der Computer "nachdenkt"
 const computerColor = "black"; // gegen den Computer spielst du immer Weiß
@@ -99,6 +99,7 @@ function getSquareStateClasses(row, column, piece) {
   if (isVisibleLegalSquare(row, column))
     stateClasses.push(piece ? "is-legal is-capture" : "is-legal");
   if (isLastMoveSquare(row, column)) stateClasses.push("is-last-move");
+  if (isHintSquare(row, column)) stateClasses.push("is-hint");
   if (isSameSquare(getCheckedKingSquare(), row, column))
     stateClasses.push("is-check");
   return stateClasses.join(" ");
@@ -109,6 +110,7 @@ function getSquareStateText(row, column) {
   let stateText = "";
   if (isSameSquare(selectedSquare, row, column)) stateText += ", ausgewählt";
   if (isVisibleLegalSquare(row, column)) stateText += ", erlaubtes Ziel";
+  if (isHintSquare(row, column)) stateText += ", Zugvorschlag";
   if (isSameSquare(getCheckedKingSquare(), row, column))
     stateText += ", im Schach";
   return stateText;
@@ -176,6 +178,7 @@ function getTrainerText() {
     return gameStatus === "check" ? "Schach!" : "Du bist am Zug.";
   }
   const checkText = gameStatus === "check" ? `${statusTexts.check} ` : "";
+  if (!selectedSquare && hint) return `${checkText}${hint.text}`;
   if (!selectedSquare) {
     return `${checkText}${moveTips[currentColor]}Klicke eine deiner Figuren an.`;
   }
@@ -263,6 +266,7 @@ function render() {
   renderMoveList();
   if (isView3dActive()) view3d.render();
   renderTrainerToggles();
+  renderHintButtons();
   announce(getTrainerText());
 }
 
@@ -353,11 +357,13 @@ function getGameState() {
  */
 function applyGameState(state) {
   clearTimeout(computerTimer);
+  cancelStockfish();
   ({ board, currentColor, lastMove, gameStatus } = state);
   ({ moveList, moveTips, halfMoveClock, positionCounts } = state);
   ({ gameMode, computerLevel } = state);
   selectedSquare = null;
   legalSquares = [];
+  hint = null;
 }
 
 // Alles auf Anfang: neue Partie, sofort gespeichert
@@ -496,6 +502,7 @@ function executeMove(move) {
   lastMove = move;
   selectedSquare = null;
   legalSquares = [];
+  hint = null;
 }
 
 /**
@@ -525,17 +532,25 @@ function moveSelectedPiece(row, column, promotionType) {
   scheduleComputerMove();
 }
 
+/**
+ * Zug des Computers suchen: Den Großmeister spielt Stockfish, alle anderen Stufen rechnen selbst.
+ * @returns {object|Promise<object>} Zug (bei Stockfish erst, wenn er fertig gerechnet hat)
+ */
+function findComputerMove() {
+  if (computerLevel !== "grandmaster") {
+    return chooseComputerMove(board, currentColor, lastMove, computerLevel);
+  }
+  const moveNumber = Math.floor(moveList.length / 2) + 1;
+  const fen = getFen(board, currentColor, lastMove, halfMoveClock, moveNumber);
+  return chooseGrandmasterMove(board, currentColor, lastMove, fen);
+}
+
 // Der Computer zieht wie ein Spieler: Figur wählen, dann aufs Zielfeld.
-// Erreicht sein Bauer die letzte Reihe, nimmt er immer die Dame
-function makeComputerMove() {
-  const move = chooseComputerMove(
-    board,
-    currentColor,
-    lastMove,
-    computerLevel,
-  );
+// Erreicht sein Bauer die letzte Reihe, nimmt er die Dame (nur Stockfish wählt auch mal anders)
+async function makeComputerMove() {
+  const move = await findComputerMove();
   selectedSquare = { row: move.fromRow, column: move.fromColumn };
-  moveSelectedPiece(move.toRow, move.toColumn, "queen");
+  moveSelectedPiece(move.toRow, move.toColumn, move.promotionType ?? "queen");
   render();
 }
 
@@ -617,6 +632,7 @@ function init() {
   initModeDialog();
   initPromotionDialog();
   initSoundToggle();
+  initHintButtons();
   startOrResumeGame();
 }
 

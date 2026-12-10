@@ -31,6 +31,24 @@ const promotionNames = {
   knight: "ein Springer",
 };
 
+// Für den Trainer-Satz "Deine Dame auf d4 konnte vom Läufer geschlagen werden"
+const ownPieceNames = {
+  queen: "Deine Dame",
+  rook: "Dein Turm",
+  bishop: "Dein Läufer",
+  knight: "Dein Springer",
+  pawn: "Dein Bauer",
+};
+
+const attackerNames = {
+  king: "vom König",
+  queen: "von der Dame",
+  rook: "vom Turm",
+  bishop: "vom Läufer",
+  knight: "vom Springer",
+  pawn: "vom Bauern",
+};
+
 // Buchstaben fürs Zugprotokoll (deutsche Notation). Der Bauer hat keinen
 const pieceLetters = {
   king: "K",
@@ -153,6 +171,34 @@ function saveGameMode(mode) {
   }
 }
 
+// Stufe des Computers merken. Ohne (gültigen) gespeicherten Wert: Anfänger
+const computerLevelKey = "gambit-level";
+
+/**
+ * Gespeicherte Stufe des Computers laden.
+ * @returns {string} "beginner", "advanced" oder "expert"
+ */
+function loadComputerLevel() {
+  try {
+    const saved = localStorage.getItem(computerLevelKey);
+    return ["advanced", "expert"].includes(saved) ? saved : "beginner";
+  } catch {
+    return "beginner";
+  }
+}
+
+/**
+ * Stufe des Computers speichern.
+ * @param {string} level - "beginner", "advanced" oder "expert"
+ */
+function saveComputerLevel(level) {
+  try {
+    localStorage.setItem(computerLevelKey, level);
+  } catch {
+    // Speichern nicht möglich: die Stufe gilt dann nur bis zum Neuladen
+  }
+}
+
 //Reihe 0 / Spalte 4 -> "e8"
 function getSquareName(row, column) {
   return `${fileLetters[column]}${8 - row}`;
@@ -168,11 +214,21 @@ function getPieceHtml(piece) {
   return `<svg class="piece piece-${piece.color}" aria-hidden="true"><use href="assets/pieces/pieces.svg#${piece.type}"></use></svg>`;
 }
 
+/**
+ * Figur mit Farbe in richtiger Grammatik: "weißer Bauer", aber "weiße Dame".
+ * @param {object} piece - Figur
+ * @returns {string} Farbe und Name
+ */
+function getColoredPieceName(piece) {
+  const ending = piece.type === "queen" ? "e" : "er";
+  return `${colorNames[piece.color]}${ending} ${pieceNames[piece.type]}`;
+}
+
 // Für Screenreader: "e2, weißer Bauer" bzw. "e4, leer"
 function getSquareLabel(row, column, piece) {
   const squareName = getSquareName(row, column);
   if (!piece) return `${squareName}, leer`;
-  return `${squareName}, ${colorNames[piece.color]}er ${pieceNames[piece.type]}`;
+  return `${squareName}, ${getColoredPieceName(piece)}`;
 }
 
 // Buchstaben a-h in der untersten Reihe, Zahlen 1-8 in der linken Spalte

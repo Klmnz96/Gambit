@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/RoomEnvironment.js";
 import { palette } from "./materials.js";
-import { animate, stepAnimations, hasRunningAnimations } from "./motion.js";
+import { animate, stopAnimation, stepAnimations, hasRunningAnimations } from "./motion.js";
 
 const fieldOfView = 32;
 const cameraStart = { radius: 19, polarAngle: 0.68 };
@@ -17,6 +17,7 @@ const sideAngles = { white: 0, black: Math.PI };
 
 let stage = null;
 let renderPending = false;
+let turnAnimation = null; // laufende Kamera-Drehung
 
 function createRenderer(container) {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -119,14 +120,19 @@ function getNearestAngle(fromAngle, toAngle) {
   return toAngle + fullTurn * Math.round((fromAngle - toAngle) / fullTurn);
 }
 
-// Kamera sanft auf die Seite des Spielers am Zug drehen; Höhe und Abstand bleiben
+/**
+ * Kamera sanft auf die Seite einer Farbe drehen, Höhe und Abstand bleiben.
+ * Eine laufende Drehung wird abgebrochen, sonst ziehen zwei gleichzeitig an der Kamera.
+ * @param {string} color - "white" oder "black"
+ */
 export function turnCameraTo(color) {
+  stopAnimation(turnAnimation);
   const { camera, controls } = stage;
   const offset = camera.position.clone().sub(controls.target);
   const spherical = new THREE.Spherical().setFromVector3(offset);
   const startAngle = spherical.theta;
   const endAngle = getNearestAngle(startAngle, sideAngles[color]);
-  animate(turnDuration, (progress) => {
+  turnAnimation = animate(turnDuration, (progress) => {
     spherical.theta = startAngle + (endAngle - startAngle) * progress;
     camera.position.setFromSpherical(spherical).add(controls.target);
   });

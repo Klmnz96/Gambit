@@ -7,6 +7,7 @@ import {
   syncPieces,
   skipMoveAnimation,
   updateMarkers,
+  addHintMarkers,
   updateLastMove,
   updateFocus,
 } from "./board3d.js";
@@ -27,6 +28,7 @@ function turnIfPlayerChanged() {
 function renderView() {
   syncPieces(board, lastMove, selectedSquare);
   updateMarkers(selectedSquare, getVisibleLegalSquares(), board, getCheckedKingSquare());
+  addHintMarkers(getHintSquares());
   updateLastMove();
   turnIfPlayerChanged();
   requestRender();

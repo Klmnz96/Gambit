@@ -15,7 +15,11 @@
 .game {
   min-height: 100svh;
   display: grid;
-  grid-template-columns: calc(var(--square) * 3) auto calc(var(--square) * 3);
+  /* Gehäuse mindestens 10rem breit, sonst wird der Trainer-Text auf kleinen Fenstern zur Säule */
+  grid-template-columns:
+    max(calc(var(--square) * 3), 10rem)
+    auto
+    max(calc(var(--square) * 3), 10rem);
   justify-content: center;
   align-items: center;
   gap: var(--square);
@@ -30,6 +34,7 @@
 
 /* Kopfzeile so breit wie das Brett: Name in der Mitte, Schalter rechts */
 .game-head {
+  container-type: inline-size;
   width: calc(var(--square) * 8);
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -78,6 +83,18 @@
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* Kopfzeile zu schmal: nur das Symbol, der Name bleibt per aria-label */
+@container (max-width: 29rem) {
+  .new-game {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .new-game-text {
+    display: none;
+  }
 }
 
 /* ============================================
@@ -142,7 +159,9 @@
   display: block;
   width: 100%;
   height: 100%;
-  touch-action: none;
+  /* Handy: senkrecht wischen scrollt die Seite, waagerecht dreht das Brett.
+     !important, weil OrbitControls touch-action direkt am Element auf none setzt */
+  touch-action: pan-y !important;
 }
 
 .game.is-3d .board-3d {
@@ -256,16 +275,25 @@
   justify-items: center;
   align-content: start;
   gap: calc(var(--square) * 0.5);
-  min-height: calc(var(--square) * 7);
+  min-height: max(calc(var(--square) * 8), 29rem);
   padding: calc(var(--square) * 0.5) calc(var(--square) * 0.25);
   background: var(--surface);
   border-radius: var(--radius);
+  /* Nie höher als das Fenster, sonst schiebt langer Text das Brett nach unten */
+  max-height: calc(100svh - var(--square));
+  overflow-y: auto;
+}
+
+/* Wer wartet, ist gedimmt. Die Knöpfe nicht, sonst reicht ihr Kontrast nicht */
+.clock-case .dial,
+.clock-case .trainer-line {
   opacity: 0.7;
   transition: opacity var(--t-ui) var(--ease-out);
 }
 
 /* Das Gehäuse des Spielers am Zug ist "angeschaltet" */
-.clock-case.is-active {
+.clock-case.is-active .dial,
+.clock-case.is-active .trainer-line {
   opacity: 1;
 }
 
@@ -307,6 +335,7 @@
   padding-inline: var(--space-sm);
   border-radius: 999px;
   border: 2px solid var(--accent);
+  white-space: nowrap;
   font-size: 1rem;
   font-weight: 700;
   transition:
@@ -499,7 +528,7 @@
 }
 
 .piece-white {
-  fill: #fbf8f1;
+  fill: var(--piece-light);
   stroke: var(--bg);
 }
 
@@ -598,7 +627,7 @@
 }
 
 .promotion-dialog[data-color="white"] .piece {
-  fill: #fbf8f1;
+  fill: var(--piece-light);
   stroke: var(--bg);
 }
 
@@ -668,7 +697,7 @@
    Handy und schmale Fenster: Gehäuse über und unter dem Brett,
    wie eine flach liegende Schachuhr
    ============================================ */
-@media (max-width: 59.99rem) {
+@media (max-width: 59.99rem) and (max-aspect-ratio: 3/2) {
   :root {
     --square: min(11vw, 6.5vh);
   }
@@ -686,21 +715,23 @@
   .clock-case {
     order: 3;
     min-height: 0;
+    max-height: none;
     width: calc(var(--square) * 8);
     grid-template-columns: auto 1fr;
     align-items: center;
     justify-items: start;
-    padding: calc(var(--square) * 0.25);
+    gap: var(--space-xs);
+    padding: var(--space-xs);
   }
 
   .clock-case:last-child {
     order: 1;
   }
 
-  /* Etwas größer, damit "Schwarz" in 16px nicht am Rand klebt;
+  /* Fest 88px: So klebt "Schwarz" in 16px nicht am Rand;
      über zwei Zeilen: rechts daneben Trainer-Zeile und Tipps-Schalter */
   .dial {
-    width: calc(var(--square) * 2.5);
+    width: 5.5rem;
     grid-row: span 2;
   }
 
@@ -762,5 +793,42 @@
 
   .hint-text {
     display: none;
+  }
+}
+
+/* ============================================
+   Handy quer: Gehäuse bleiben neben dem Brett, alles passt in die Fensterhöhe
+   ============================================ */
+@media (max-width: 59.99rem) and (min-aspect-ratio: 3/2) {
+  :root {
+    --square: calc((100svh - 6.5rem) / 10);
+  }
+
+  .game {
+    grid-template-columns: minmax(8.5rem, 13rem) auto minmax(8.5rem, 13rem);
+  }
+
+  /* Der Name passt nicht zwischen die Knöpfe. Screenreader lesen ihn trotzdem */
+  .wordmark {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .clock-case {
+    align-self: stretch;
+    min-height: 0;
+    gap: var(--space-2xs);
+    padding: var(--space-2xs);
+  }
+
+  .dial {
+    width: 5.5rem;
+  }
+
+  .dial-player {
+    font-size: var(--step-small);
   }
 }

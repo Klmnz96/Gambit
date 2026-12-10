@@ -8,6 +8,7 @@ const computerLevels = {
   beginner: null,
   advanced: 0,
   expert: 2,
+  grandmaster: 2, // spielt eigentlich Stockfish (engine.js)
 };
 
 const checkmateScore = 100000;

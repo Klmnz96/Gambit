@@ -14,6 +14,8 @@ let moveList = []; // alle Züge der Partie in Notation: ["e4", "e5", "Sf3", ...
 let halfMoveClock = 0; // Halbzüge seit dem letzten Bauernzug oder Schlagen (50-Züge-Regel)
 let positionCounts = {}; // wie oft jede Stellung schon auf dem Brett stand (Wiederholung)
 let gameMode = loadGameMode(); // "twoPlayers" oder "computer"
+let computerLevel = loadComputerLevel(); // "beginner", "advanced" oder "expert"
+let moveTips = { white: "", black: "" }; // Tipp des Trainers zum jeweils letzten eigenen Zug
 let computerTimer = null; // läuft, während der Computer "nachdenkt"
 const computerColor = "black"; // gegen den Computer spielst du immer Weiß
 
@@ -151,7 +153,7 @@ function renderMoveList() {
 function getSelectionText() {
   const piece = board[selectedSquare.row][selectedSquare.column];
   const squareName = getSquareName(selectedSquare.row, selectedSquare.column);
-  const selectionText = `Gewählt: ${colorNames[piece.color]}er ${pieceNames[piece.type]} auf ${squareName}.`;
+  const selectionText = `Gewählt: ${getColoredPieceName(piece)} auf ${squareName}.`;
 
   if (legalSquares.length === 0) {
     return `${selectionText} Gerade ist kein Zug möglich: Der Weg ist versperrt, oder der Zug würde deinen eigenen König ins Schach stellen. ${pieceRules[piece.type]}`;
@@ -174,11 +176,12 @@ function getTrainerText() {
     return gameStatus === "check" ? "Schach!" : "Du bist am Zug.";
   }
   const checkText = gameStatus === "check" ? `${statusTexts.check} ` : "";
-  if (!selectedSquare) return `${checkText}Klicke eine deiner Figuren an.`;
+  if (!selectedSquare) {
+    return `${checkText}${moveTips[currentColor]}Klicke eine deiner Figuren an.`;
+  }
   return `${checkText}${getSelectionText()}`;
 }
 
-// Text in der Trainer-Zeile des wartenden Spielers
 // Hinweis zum eigenen letzten Zug, wenn er ein Sonderzug war
 function getSpecialMoveText() {
   if (lastMove?.isPromotion) {
@@ -189,9 +192,15 @@ function getSpecialMoveText() {
   return "";
 }
 
-function getWaitingText() {
+/**
+ * Text in der Trainer-Zeile des wartenden Spielers.
+ * @param {string} color - Farbe des wartenden Spielers
+ * @returns {string} Hinweise zu seinem letzten Zug und auf wen er wartet
+ */
+function getWaitingText(color) {
   if (isGameOver()) return getGameOverText();
-  return `${getSpecialMoveText()}Wartet auf ${getPlayerName(currentColor)}.`;
+  const moveTip = trainerSettings[color] ? moveTips[color] : "";
+  return `${getSpecialMoveText()}${moveTip}Wartet auf ${getPlayerName(currentColor)}.`;
 }
 
 // Kleine Zeile im Ziffernblatt: am Zug, wartet oder das Ergebnis
@@ -216,7 +225,7 @@ function renderClocks() {
       getDialStateText(color);
     clockElement.querySelector(".trainer-line").textContent = isActive
       ? getTrainerText()
-      : getWaitingText();
+      : getWaitingText(color);
   });
 }
 
@@ -306,6 +315,7 @@ function resetGame() {
   moveList = [];
   halfMoveClock = 0;
   positionCounts = {};
+  moveTips = { white: "", black: "" };
   board = createStartBoard();
   currentColor = "white";
   selectedSquare = null;
@@ -323,18 +333,25 @@ function openModeDialog() {
   document.querySelector("#mode-dialog").showModal();
 }
 
-// Modus gewählt: merken und neue Partie starten
-function startNewGame(mode) {
+/**
+ * Modus gewählt: merken und neue Partie starten.
+ * @param {string} mode - "twoPlayers" oder "computer"
+ * @param {string} [level] - Stufe des Computers, fehlt bei "Zu zweit" (dann bleibt die alte gemerkt)
+ */
+function startNewGame(mode, level = computerLevel) {
   document.querySelector("#mode-dialog").close();
   gameMode = mode;
+  computerLevel = level;
   saveGameMode(mode);
+  saveComputerLevel(level);
   resetGame();
 }
 
 function initModeDialog() {
   const dialog = document.querySelector("#mode-dialog");
   dialog.querySelectorAll(".mode-option").forEach((button) => {
-    button.addEventListener("click", () => startNewGame(button.dataset.mode));
+    const { mode, level } = button.dataset;
+    button.addEventListener("click", () => startNewGame(mode, level));
   });
   dialog
     .querySelector(".mode-cancel")
@@ -411,26 +428,57 @@ function applyDrawRules(repetitionCount) {
   gameStatus = getDrawStatus(repetitionCount) ?? gameStatus;
 }
 
-// Gewählte Figur auf das Zielfeld ziehen, Zug merken und ins Protokoll schreiben, Spieler wechseln
-function moveSelectedPiece(row, column, promotionType) {
-  const move = createMoveRecord(row, column, promotionType);
-  const notation = getMoveNotation(board, move, lastMove);
+/**
+ * Zug auf dem Brett ausführen und merken, dazu den Tipp des Trainers (nicht für den Computer).
+ * @param {object} move - Zug aus createMoveRecord
+ */
+function executeMove(move) {
+  const { fromRow, fromColumn, toRow, toColumn, promotionType } = move;
+  const boardBefore = copyBoard(board);
   updateHalfMoveClock(move);
-  movePiece(board, move.fromRow, move.fromColumn, row, column, promotionType);
+  movePiece(board, fromRow, fromColumn, toRow, toColumn, promotionType);
+  moveTips[currentColor] = isComputerTurn()
+    ? ""
+    : getMoveTip(boardBefore, board, currentColor);
   lastMove = move;
   selectedSquare = null;
   legalSquares = [];
+}
+
+/**
+ * Nach dem Zug: Spieler wechseln, Spielstand prüfen und den Zug ins Protokoll schreiben.
+ * @param {string} notation - Zug in Schachnotation, noch ohne + oder #
+ */
+function finishTurn(notation) {
   switchTurn();
   gameStatus = getGameStatus(board, currentColor, lastMove);
   moveList.push(`${notation}${checkSigns[gameStatus]}`);
   applyDrawRules(countPosition());
+}
+
+/**
+ * Gewählte Figur auf das Zielfeld ziehen.
+ * @param {number} row - Zielreihe
+ * @param {number} column - Zielspalte
+ * @param {string} [promotionType] - neue Figur bei einer Bauernumwandlung
+ */
+function moveSelectedPiece(row, column, promotionType) {
+  const move = createMoveRecord(row, column, promotionType);
+  const notation = getMoveNotation(board, move, lastMove);
+  executeMove(move);
+  finishTurn(notation);
   scheduleComputerMove();
 }
 
 // Der Computer zieht wie ein Spieler: Figur wählen, dann aufs Zielfeld.
 // Erreicht sein Bauer die letzte Reihe, nimmt er immer die Dame
 function makeComputerMove() {
-  const move = chooseComputerMove(board, currentColor, lastMove);
+  const move = chooseComputerMove(
+    board,
+    currentColor,
+    lastMove,
+    computerLevel,
+  );
   selectedSquare = { row: move.fromRow, column: move.fromColumn };
   moveSelectedPiece(move.toRow, move.toColumn, "queen");
   render();
